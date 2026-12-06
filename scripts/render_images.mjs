@@ -1,12 +1,15 @@
 // Renders an .excalidraw file to PNG, including embedded image elements.
 import { readFileSync, writeFileSync } from "fs";
 import { createRequire } from "module";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
 const [,, input, output, modulesDir, fontDir] = process.argv;
 const require = createRequire(modulesDir + "/");
 const { Resvg } = require("@resvg/resvg-js");
 const doc = JSON.parse(readFileSync(input, "utf8"));
 const els = doc.elements.filter(e => !e.isDeleted);
-const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const skillFonts = join(dirname(fileURLToPath(import.meta.url)), "..", "fonts");
 let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
 for (const e of els) {
   const pts = e.points ? e.points.map(([x, y]) => [e.x + x, e.y + y]) : [[e.x, e.y], [e.x + e.width, e.y + e.height]];
@@ -23,10 +26,11 @@ for (const e of els) {
     out += `<ellipse cx="${e.x + e.width / 2}" cy="${e.y + e.height / 2}" rx="${e.width / 2}" ry="${e.height / 2}" fill="none" stroke="${e.strokeColor}" stroke-width="${e.strokeWidth}"/>`;
   } else if (e.type === "text") {
     const lh = e.fontSize * (e.lineHeight || 1.25);
+    const { family, style } = e.customData?.font ?? { family: "Cascadia Code", style: "normal" };
     const anchor = e.textAlign === "center" ? "middle" : e.textAlign === "right" ? "end" : "start";
     const tx = e.textAlign === "center" ? e.x + e.width / 2 : e.textAlign === "right" ? e.x + e.width : e.x;
     e.text.split("\n").forEach((line, i) => {
-      out += `<text x="${tx}" y="${e.y + i * lh + e.fontSize * 0.95}" font-family="Cascadia Code, monospace" font-size="${e.fontSize}" fill="${e.strokeColor}" text-anchor="${anchor}">${esc(line)}</text>`;
+      out += `<text x="${tx}" y="${e.y + i * lh + e.fontSize * 0.95}" font-family="${esc(family)}, monospace" font-style="${esc(style)}" font-size="${e.fontSize}" fill="${e.strokeColor}" text-anchor="${anchor}">${esc(line)}</text>`;
     });
   } else if (e.type === "arrow" || e.type === "line") {
     const pts = e.points.map(([x, y]) => [e.x + x, e.y + y]);
@@ -44,6 +48,6 @@ for (const e of els) {
   }
 }
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${minX - P} ${minY - P} ${W} ${H}" width="${W}" height="${H}"><rect x="${minX - P}" y="${minY - P}" width="${W}" height="${H}" fill="#ffffff"/>${out}</svg>`;
-const png = new Resvg(svg, { fitTo: { mode: "zoom", value: 2.3 }, font: { fontDirs: [fontDir], loadSystemFonts: true, defaultFontFamily: "Cascadia Code" } }).render().asPng();
+const png = new Resvg(svg, { fitTo: { mode: "zoom", value: 2.3 }, font: { fontDirs: [fontDir, skillFonts], loadSystemFonts: true, defaultFontFamily: "Cascadia Code" } }).render().asPng();
 writeFileSync(output, png);
 console.log(`rendered ${els.length} elements, ${els.filter(e => e.type === "image").length} images -> ${output}`);
