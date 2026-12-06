@@ -7,13 +7,14 @@ description: Draw a clean, minimalist systems map with real company logos (favic
 
 Produces two files: an `.excalidraw` source with the logos embedded, and a PNG
 rendered from it. The style is minimal: real logos, short labels, thin arrows,
-generous white space and almost no boxes. Two layouts are proven, with a worked
+generous white space and almost no boxes. Three layouts are proven, with a worked
 spec and rendered preview for each in `examples/`:
 
 | Layout | Use when | Example |
 |---|---|---|
 | Flow map | "How do our tools fit together?" Lanes of source logos converge on a hub, which fans out to output chains, with a row of everyday tools below. | `examples/flow-map.json` |
 | API tiles | "What do we actually connect to?" One tile per system shows the API, auth method, READ, DRAFT or WRITE tags and a job count. Hosts sit above. | `examples/api-tiles.json` |
+| Concept map | "How does this subject fit together?" Rows of drawn icons, each with a name and a detail line, converge on a hub. The output arrows cross one shared layer and fan out. A strip of tiles below carries the numbers. | `examples/syllabus-map.json` |
 
 ## Workflow
 
@@ -72,6 +73,10 @@ spec and rendered preview for each in `examples/`:
   ash forecast. Advisories go to the airlines; the pictures go everywhere."
   Leave out explanatory paragraphs.
 - **Use the singular after a count of one.** The tile handles "1 job".
+- **Draw an icon when a thing has no logo.** Write a 100 x 100 SVG with a
+  rounded square in a light tint and a glyph in one or two palette colours,
+  and save it in `logos/`. Copy the style of `logos/cgt.svg`. Do not write
+  text inside an icon.
 - **Set fonts by role.** Add `"font": "title"` to the title. Add
   `"font": "display"` to the subtitle, section headings and short narration. Leave names, tags, numbers and API
   details in the default `body` font. Write display text in sentence case at
@@ -89,7 +94,7 @@ spec and rendered preview for each in `examples/`:
 | The mark is small inside a blank canvas | British Airways, BBC | Crop the image to the mark's bounding box, then pad it to a square. |
 | The favicon is poor and no better file is online | GitHub | Copy the SVG from a VS Code extension folder. Crop the GitHub SVG viewBox to `8 8 24 24`. |
 
-The repo ships only the logos that the two examples use. Git ignores every
+The repo ships only the logos and icons that the three examples use. Git ignores every
 other file in `logos/`, so the logos you fetch for your own diagrams stay on
 your machine. If `local-notes.md` exists in the skill folder, read it as well.
 It holds logo fixes for this machine's private cache, and Git ignores it too.

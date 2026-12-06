@@ -7,6 +7,8 @@ logos, as an Excalidraw file plus a high-resolution PNG.
 
 ![API tiles for an aurora alert bot](examples/api-tiles.png)
 
+![Concept map of the ACCA ATX syllabus](examples/syllabus-map.png)
+
 ## Install
 
 ```bash
@@ -30,5 +32,6 @@ python scripts/build_diagram.py examples/flow-map.json out/flow-map.excalidraw -
 ```
 
 The flow map follows the 2010 Eyjafjallajökull ash cloud. The aurora alert bot
-is made up. The volcano icon was drawn for this example. Logos are trademarks
-of their owners.
+is made up. The concept map covers the ACCA Advanced Taxation (ATX-UK)
+syllabus, with chapter numbers from the BPP Course Book. The volcano and the
+tax icons were drawn for these examples. Logos are trademarks of their owners.
