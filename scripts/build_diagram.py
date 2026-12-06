@@ -1,16 +1,38 @@
 """Build an .excalidraw file with embedded company logos from a small JSON spec.
 
 Usage:
-    python build_diagram.py spec.json out.excalidraw [--logos DIR ...] [--render]
+    python build_diagram.py spec.json out.excalidraw [--logos DIR ...] [--render | --preview]
 
-The spec is {"elements": [...]} where each element has a "kind":
+--render writes out.png; --preview writes a quick 1x out.preview.png instead.
+Every build prints a layout check: one "OVERLAP <a> with <b>" line per text, logo
+or box that collides, or per arrow or line through text or a logo, else
+"layout check: clean". Tile contents, tag text, arrows over boxes and dashed
+lines are exempt. The check never fails the build.
+
+A spec may name a "layout" and give only content; the template places
+everything (examples/ has one of each):
+
+    flow-map     title, subtitle, source?{logo, label, note}, lanes[{heading,
+                 logos[{id, label}]}], bar?{label, note}, hub{logo, label, note},
+                 chains[{heading, color, logos[{id, label}], result}],
+                 row?{heading, logos[{id, label}]}
+    api-tiles    title, subtitle, hosts_heading, hosts[{logo, name, note}], link,
+                 tiles_heading, tiles[tile fields], legend[{tag, text}]
+    concept-map  title, subtitle, rows_heading, rows[{icon, name, note}],
+                 hub{heading, logo, label, note}, bar?{label, note},
+                 chains[{heading, color, logo, label, result}],
+                 strip?{heading, tiles[tile fields]}, footnotes?[...]
+
+Otherwise, or as well, give {"elements": [...]}, each with a "kind":
 
     text   x, y, text, size=14, color="body", align="left", width?, font="body"
     logo   x, y, id, size=56, label?, label_size=12, label_color="dark",
-           label_font="body"
+           label_font="body", name?
            Label is centred under the logo. A missing logo becomes a lettered
            grey square and is reported, so the build never fails on one file.
     arrow  points=[[x, y], ...] (absolute), color="slate", width=1.5, both=false
+           or from="<logo name>", to="<logo name>" in place of points: a logo's
+           name is its "name" field, else its id; edges face, 8 px gap
     line   points=[[x, y], ...] (absolute), color="slate", width=1, dashed=false
     box    x, y, w, h, stroke="#cbd5e1", fill="#ffffff", width=1, dashed=false
     ring   x, y, w, h=w, color="red", width=2   (hollow ellipse to highlight a logo;
@@ -23,8 +45,9 @@ Fonts are roles: "body" (Cascadia Code), "title" (Playfair Display) and "display
 (Playfair Display Italic).
 An optional top-level "fonts" object overrides or adds roles, e.g.
 {"display": {"family": "Cascadia Code", "style": "normal", "char_width": 0.62,
-"excalidraw": 3}}. A partial override merges over the role's defaults; a new
-role needs "family". Tags, tiles and placeholder letters always use "body".
+"excalidraw": 3, "file": "CascadiaCode.ttf"}}. "file" is the TTF (in fonts/) that
+measures text with Pillow; char_width is the fallback. A partial override merges
+over the role's defaults; a new role needs "family". Tags, tiles and placeholder letters always use "body".
 
 Colours accept a palette name below or any hex value. The palette is deliberately
 cool and muted (blues, greens, slate, one purple accent); keep it that way.
