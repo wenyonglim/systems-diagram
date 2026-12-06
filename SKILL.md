@@ -16,6 +16,64 @@ spec and rendered preview for each in `examples/`:
 | API tiles | "What do we actually connect to?" One tile per system shows the API, auth method, READ, DRAFT or WRITE tags and a job count. Hosts sit above. | `examples/api-tiles.json` |
 | Concept map | "How does this subject fit together?" Rows of drawn icons, each with a name and a detail line, converge on a hub. The output arrows cross one shared layer and fan out. A strip of tiles below carries the numbers. | `examples/syllabus-map.json` |
 
+## Fast path
+
+Use this when you know the content and every logo is already in `logos/`. It
+takes one command and one look. Do not read the examples or the scripts first,
+and do not work out any coordinates.
+
+1. Copy the skeleton for your layout from below and fill in the content.
+2. Write the spec and build it in **one** shell command:
+
+   ```bash
+   mkdir -p <out> && cat > <out>/diagram.json <<'EOF'
+   { ...the spec... }
+   EOF
+   python <skill>/scripts/build_diagram.py <out>/diagram.json <out>/diagram.excalidraw --render
+   ```
+
+3. Read the command's output. If it prints `OVERLAP` or `MISSING LOGOS` lines,
+   fix the spec and run the same command again before you look at anything.
+   Shorten the named text or wrap it with `\n`.
+4. When it prints `layout check: clean`, read `<out>/diagram.png` once. If it
+   looks right, deliver it.
+
+Flow map. `source`, `bar` and `row` are optional.
+
+```json
+{"layout": "flow-map", "title": "...", "subtitle": "...",
+ "source": {"logo": "id", "label": "...", "note": "..."},
+ "lanes": [{"heading": "...", "logos": [{"id": "id", "label": "..."}]}],
+ "bar": {"label": "...", "note": "..."},
+ "hub": {"logo": "id", "label": "...", "note": "..."},
+ "chains": [{"heading": "...", "color": "green", "logos": [{"id": "id", "label": "..."}], "result": "line one\nline two"}],
+ "row": {"heading": "...", "logos": [{"id": "id", "label": "..."}]}}
+```
+
+API tiles. `tags` take READ, DRAFT or WRITE.
+
+```json
+{"layout": "api-tiles", "title": "...", "subtitle": "...",
+ "hosts_heading": "Runs on", "hosts": [{"logo": "id", "name": "...", "note": "..."}],
+ "link": "call these APIs", "tiles_heading": "Direct API connections",
+ "tiles": [{"logo": "id", "title": "...", "lines": ["...", "..."], "tags": ["READ"], "note": "...", "count": 1}],
+ "legend": [{"tag": "READ", "text": "..."}]}
+```
+
+Concept map. `bar`, `strip` and `footnotes` are optional.
+
+```json
+{"layout": "concept-map", "title": "...", "subtitle": "...",
+ "rows_heading": "...", "rows": [{"icon": "id", "name": "...", "note": "..."}],
+ "hub": {"heading": "...", "logo": "id", "label": "...", "note": "..."},
+ "bar": {"label": "...", "note": "..."},
+ "chains": [{"heading": "...", "color": "green", "logo": "id", "label": "...", "result": "line one\nline two"}],
+ "strip": {"heading": "...", "tiles": [{"logo": "id", "title": "...", "lines": ["...", "..."], "count": 1, "count_label": "jobs"}]},
+ "footnotes": ["...", "..."]}
+```
+
+Chain colours are `green`, `navy` or `slate`. The templates set the fonts.
+
 ## Workflow
 
 1. **Inventory the systems.** If the user says "every system we use", fan out
