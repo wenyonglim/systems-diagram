@@ -107,6 +107,20 @@ def converge(starts, end_x, cy, knee_x, **fields):
     return els
 
 
+def wrapped(value, size, max_width, measure):
+    """Break at spaces so no line is wider than max_width; keeps the author's own breaks."""
+    if "\n" in value:
+        return value
+    lines = [""]
+    for word in value.split():
+        trial = f"{lines[-1]} {word}".strip()
+        if lines[-1] and measure(trial, size, "body") > max_width:
+            lines.append(word)
+        else:
+            lines[-1] = trial
+    return "\n".join(lines)
+
+
 def bar_block(bar, left, arrows, measure):
     """A pass-through layer spanning where the arrows cross it; drawn before them."""
     ys = []
@@ -121,7 +135,8 @@ def bar_block(bar, left, arrows, measure):
             "stroke": "purple", "fill": "#ddd6fe"},
            centred(cx, bottom + 8, bar["label"], 16, measure, color="purple", font="display")]
     if bar.get("note"):
-        els.append(centred(cx, bottom + 32, bar["note"], 11, measure))
+        # The note sits between the hub's caption and the first chain label, about 96 px apart.
+        els.append(centred(cx, bottom + 32, wrapped(bar["note"], 11, 96, measure), 11, measure))
     return els
 
 

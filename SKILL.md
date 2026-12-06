@@ -29,7 +29,7 @@ and do not work out any coordinates.
    mkdir -p <out> && cat > <out>/diagram.json <<'EOF'
    { ...the spec... }
    EOF
-   python <skill>/scripts/build_diagram.py <out>/diagram.json <out>/diagram.excalidraw --render
+   python3 <skill>/scripts/build_diagram.py <out>/diagram.json <out>/diagram.excalidraw --render
    ```
 
 3. Read the command's output. If it prints `OVERLAP` or `MISSING LOGOS` lines,
@@ -90,7 +90,7 @@ Chain colours are `green`, `navy` or `slate`. The templates set the fonts.
      build, so the user never sees a lettered square. Only company domains go
      to Google's favicon service; files are 2 to 50 KB each. Say in the final
      message which logos were downloaded. Run:
-     `python scripts/fetch_logos.py name=domain.com ... --sheet <scratch>/sheet.png`
+     `python3 scripts/fetch_logos.py name=domain.com ... --sheet <scratch>/sheet.png`
    - **Read the contact sheet image.** The script marks small or tiny files as
      SUSPECT and saves them as `*.candidate.png`. Check the rest by eye too,
      because a generic placeholder can be full size. See the fixes below.
@@ -101,7 +101,7 @@ Chain colours are `green`, `navy` or `slate`. The templates set the fonts.
    covers. You can also add a few `elements` to a template spec. The docstring
    in `scripts/build_diagram.py` lists every field.
 5. **Build a preview:**
-   `python scripts/build_diagram.py spec.json <out>.excalidraw --preview`
+   `python3 scripts/build_diagram.py spec.json <out>.excalidraw --preview`
    The build prints a layout check. Fix every `OVERLAP` line before you look at
    the image, usually by shortening a label. A missing logo becomes a lettered
    grey square and is listed in the output, so the build never fails.

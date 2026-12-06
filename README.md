@@ -29,7 +29,7 @@ a layout and gives only the content, and the builder places everything and
 reports overlaps. To run it by hand:
 
 ```bash
-python scripts/build_diagram.py examples/flow-map.json out/flow-map.excalidraw --render
+python3 scripts/build_diagram.py examples/flow-map.json out/flow-map.excalidraw --render
 ```
 
 The flow map follows the 2010 Eyjafjallajökull ash cloud. The aurora alert bot
