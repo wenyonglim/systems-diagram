@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "fs";
 import { createRequire } from "module";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
-const [,, input, output, modulesDir, fontDir] = process.argv;
+const [,, input, output, modulesDir, fontDir, scale = "2.3"] = process.argv;
 const require = createRequire(modulesDir + "/");
 const { Resvg } = require("@resvg/resvg-js");
 const doc = JSON.parse(readFileSync(input, "utf8"));
@@ -48,6 +48,6 @@ for (const e of els) {
   }
 }
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${minX - P} ${minY - P} ${W} ${H}" width="${W}" height="${H}"><rect x="${minX - P}" y="${minY - P}" width="${W}" height="${H}" fill="#ffffff"/>${out}</svg>`;
-const png = new Resvg(svg, { fitTo: { mode: "zoom", value: 2.3 }, font: { fontDirs: [fontDir, skillFonts], loadSystemFonts: true, defaultFontFamily: "Cascadia Code" } }).render().asPng();
+const png = new Resvg(svg, { fitTo: { mode: "zoom", value: Number(scale) }, font: { fontDirs: [fontDir, skillFonts], loadSystemFonts: true, defaultFontFamily: "Cascadia Code" } }).render().asPng();
 writeFileSync(output, png);
 console.log(`rendered ${els.length} elements, ${els.filter(e => e.type === "image").length} images -> ${output}`);

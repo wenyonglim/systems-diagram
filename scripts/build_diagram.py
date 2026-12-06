@@ -348,6 +348,8 @@ def main() -> None:
     parser.add_argument("--logos", type=Path, action="append", default=[],
                         help="extra logo folder, searched before the skill cache")
     parser.add_argument("--render", action="store_true", help="render a PNG next to the output")
+    parser.add_argument("--preview", action="store_true",
+                        help="render a quick 1x PNG to <out>.preview.png instead")
     args = parser.parse_args()
 
     spec = json.loads(args.spec.read_text(encoding="utf-8"))
@@ -357,27 +359,33 @@ def main() -> None:
     if builder.missing:
         print("MISSING LOGOS (drawn as lettered squares): " + ", ".join(sorted(set(builder.missing))))
 
-    if args.render:
-        python = RENDERER / ".venv/Scripts/python.exe"
-        if not python.exists():
-            python = RENDERER / ".venv/bin/python"
-        node_dir = Path.home() / ".claude/skills/excalidraw/scripts"
-        has_node = (node_dir / "node_modules").exists()
-        # The Python renderer draws with real Excalidraw, which only has its built-in fonts.
-        custom_fonts = builder.custom_fonts()
-        if python.exists() and not (custom_fonts and has_node):
-            if custom_fonts:
-                print("warning: custom fonts need the Node renderer (excalidraw skill); "
-                      "this PNG uses Excalidraw's built-in fonts")
-            result = subprocess.run([str(python), str(RENDERER / "render_excalidraw.py"), str(args.out)])
-            sys.exit(result.returncode)
-        if not has_node:
-            sys.exit("no renderer found: install the excalidraw-diagram or excalidraw skill")
-        result = subprocess.run([
-            "node", str(Path(__file__).parent / "render_images.mjs"), str(args.out),
-            str(args.out.with_suffix(".png")), str(node_dir / "node_modules"), str(node_dir / "fonts"),
-        ])
-        sys.exit(result.returncode)
+    if args.render or args.preview:
+        sys.stdout.flush()
+        sys.exit(render(args.out, builder.custom_fonts(), args.preview))
+
+
+def render(out: Path, custom_fonts: bool, preview: bool) -> int:
+    python = RENDERER / ".venv/Scripts/python.exe"
+    if not python.exists():
+        python = RENDERER / ".venv/bin/python"
+    node_dir = Path.home() / ".claude/skills/excalidraw/scripts"
+    has_node = (node_dir / "node_modules").exists()
+    # The Python renderer draws with real Excalidraw, which only has its built-in fonts,
+    # and has no scale option, so previews need the Node renderer.
+    if python.exists() and not preview and not (custom_fonts and has_node):
+        if custom_fonts:
+            print("warning: custom fonts need the Node renderer (excalidraw skill); "
+                  "this PNG uses Excalidraw's built-in fonts")
+        return subprocess.run([str(python), str(RENDERER / "render_excalidraw.py"), str(out)]).returncode
+    if not has_node:
+        sys.exit("no renderer found: install the excalidraw-diagram or excalidraw skill"
+                 + (" (--preview needs the excalidraw skill)" if preview else ""))
+    png, scale = (out.with_suffix(".preview.png"), "1") if preview else (out.with_suffix(".png"), "2.3")
+    return subprocess.run([
+        "node", str(Path(__file__).parent / "render_images.mjs"), str(out), str(png),
+        str(node_dir / "node_modules"), str(node_dir / "fonts"), scale,
+    ]).returncode
+
 
 if __name__ == "__main__":
     main()
