@@ -72,8 +72,8 @@ spec and rendered preview for each in `examples/`:
   ash forecast. Advisories go to the airlines; the pictures go everywhere."
   Leave out explanatory paragraphs.
 - **Use the singular after a count of one.** The tile handles "1 job".
-- **Set fonts by role.** Add `"font": "display"` to the title, the subtitle,
-  section headings and short narration. Leave names, tags, numbers and API
+- **Set fonts by role.** Add `"font": "title"` to the title. Add
+  `"font": "display"` to the subtitle, section headings and short narration. Leave names, tags, numbers and API
   details in the default `body` font. Write display text in sentence case at
   14 px or larger, because the italic capitals and small sizes are hard to read.
 
@@ -104,8 +104,8 @@ Add a fix to the table above only when the logo is not private.
 - If that renderer is absent, `--render` falls back to `scripts/render_images.mjs`,
   which uses the node modules of the `excalidraw` skill at
   `~/.claude/skills/excalidraw/scripts`.
-- The `display` role is Playfair Display Italic, shipped in `fonts/`. The
-  `body` role is Cascadia Code. To use another font, put its TTF in `fonts/`
+- The `title` role is Playfair Display and the `display` role is Playfair
+  Display Italic. Both ship in `fonts/`. The `body` role is Cascadia Code. To use another font, put its TTF in `fonts/`
   and override a role in the spec's top-level `fonts` object. The docstring in
   `scripts/build_diagram.py` lists the fields.
 - Only the Node renderer draws custom fonts. Excalidraw has no serif font, so

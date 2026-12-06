@@ -19,7 +19,8 @@ The spec is {"elements": [...]} where each element has a "kind":
     tile   x, y, logo, title, lines=[...], tags=[...], note?, count?,
            count_label="jobs", w=660, h=96
 
-Fonts are roles: "body" (Cascadia Code) and "display" (Playfair Display Italic).
+Fonts are roles: "body" (Cascadia Code), "title" (Playfair Display) and "display"
+(Playfair Display Italic).
 An optional top-level "fonts" object overrides or adds roles, e.g.
 {"display": {"family": "Cascadia Code", "style": "normal", "char_width": 0.62,
 "excalidraw": 3}}. A partial override merges over the role's defaults; a new
@@ -73,6 +74,7 @@ class Font:
 
 FONTS = {
     "body": Font("Cascadia Code", "normal", 0.62, 3),
+    "title": Font("Playfair Display", "normal", 0.47, 2),
     "display": Font("Playfair Display", "italic", 0.44, 2),
 }
 MIME = {".png": "image/png", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}

@@ -1,7 +1,7 @@
 {
   "_about": "API tile map: hosts on top, one tile per system with API, auth, access tags and job count, then a legend. The example is a hobby bot that tells you when the northern lights are out.",
   "elements": [
-    {"kind": "text", "x": 40, "y": 26, "text": "Aurora alert bot: API map", "size": 36, "color": "title", "font": "display"},
+    {"kind": "text", "x": 40, "y": 26, "text": "Aurora alert bot: API map", "size": 36, "color": "title", "font": "title"},
     {"kind": "text", "x": 40, "y": 76, "text": "Which feeds send you outside, how the bot signs in, and what it may touch.", "size": 18, "font": "display"},
     {"kind": "text", "x": 40, "y": 136, "text": "Runs on", "color": "title", "font": "display", "size": 18},
     {"kind": "logo", "x": 40, "y": 170, "id": "raspberrypi", "size": 44},

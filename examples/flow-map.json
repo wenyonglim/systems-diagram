@@ -1,7 +1,7 @@
 {
   "_about": "Flow map: lanes of source logos converge on a hub, which fans out to output chains, with a row of everyday tools below. The example is the 2010 Eyjafjallajokull ash cloud.",
   "elements": [
-    {"kind": "text", "x": 40, "y": 26, "text": "How a volcano grounds your flight", "size": 36, "color": "title", "font": "display"},
+    {"kind": "text", "x": 40, "y": 26, "text": "How a volcano grounds your flight", "size": 36, "color": "title", "font": "title"},
     {"kind": "text", "x": 40, "y": 76, "text": "Every signal converges on one ash forecast. Advisories go to the airlines; the pictures go everywhere.", "size": 18, "color": "body", "font": "display"},
     {"kind": "logo", "x": 50, "y": 228, "id": "volcano", "size": 100, "label": "Eyjafjallajökull"},
     {"kind": "text", "x": 60, "y": 350, "text": "Iceland, 2010", "size": 11, "align": "center", "width": 80},
