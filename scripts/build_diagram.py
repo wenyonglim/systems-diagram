@@ -269,6 +269,10 @@ class Builder:
             self.text(x + w - 70, y + 14, str(count), 24, "title", "right", 54)
             self.text(x + w - 70, y + 46, label, 11, "body", "right", 54)
 
+    def custom_fonts(self) -> bool:
+        return any(e["customData"]["font"]["family"] != FONTS["body"].family
+                   for e in self.elements if e["type"] == "text")
+
     def document(self) -> dict:
         return {
             "type": "excalidraw",
@@ -328,12 +332,17 @@ def main() -> None:
         python = RENDERER / ".venv/Scripts/python.exe"
         if not python.exists():
             python = RENDERER / ".venv/bin/python"
-        if python.exists():
+        node_dir = Path.home() / ".claude/skills/excalidraw/scripts"
+        has_node = (node_dir / "node_modules").exists()
+        # The Python renderer draws with real Excalidraw, which only has its built-in fonts.
+        custom_fonts = builder.custom_fonts()
+        if python.exists() and not (custom_fonts and has_node):
+            if custom_fonts:
+                print("warning: custom fonts need the Node renderer (excalidraw skill); "
+                      "this PNG uses Excalidraw's built-in fonts")
             result = subprocess.run([str(python), str(RENDERER / "render_excalidraw.py"), str(args.out)])
             sys.exit(result.returncode)
-        # Fallback: the excalidraw skill's node modules plus render_images.mjs.
-        node_dir = Path.home() / ".claude/skills/excalidraw/scripts"
-        if not (node_dir / "node_modules").exists():
+        if not has_node:
             sys.exit("no renderer found: install the excalidraw-diagram or excalidraw skill")
         result = subprocess.run([
             "node", str(Path(__file__).parent / "render_images.mjs"), str(args.out),
