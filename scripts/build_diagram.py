@@ -289,9 +289,18 @@ def main() -> None:
         python = RENDERER / ".venv/Scripts/python.exe"
         if not python.exists():
             python = RENDERER / ".venv/bin/python"
-        result = subprocess.run([str(python), str(RENDERER / "render_excalidraw.py"), str(args.out)])
+        if python.exists():
+            result = subprocess.run([str(python), str(RENDERER / "render_excalidraw.py"), str(args.out)])
+            sys.exit(result.returncode)
+        # Fallback: the excalidraw skill's node modules plus render_images.mjs.
+        node_dir = Path.home() / ".claude/skills/excalidraw/scripts"
+        if not (node_dir / "node_modules").exists():
+            sys.exit("no renderer found: install the excalidraw-diagram or excalidraw skill")
+        result = subprocess.run([
+            "node", str(Path(__file__).parent / "render_images.mjs"), str(args.out),
+            str(args.out.with_suffix(".png")), str(node_dir / "node_modules"), str(node_dir / "fonts"),
+        ])
         sys.exit(result.returncode)
-
 
 if __name__ == "__main__":
     main()

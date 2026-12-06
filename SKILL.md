@@ -97,6 +97,9 @@ Add a fix to the table above only when the logo is not private.
   `~/.claude/skills/excalidraw-diagram/references/render_excalidraw.py` with
   its own venv. `--render` calls it. If it is missing, install that skill and
   follow its setup. Without it you still get the `.excalidraw` file.
+- If that renderer is absent, `--render` falls back to `scripts/render_images.mjs`,
+  which uses the node modules of the `excalidraw` skill at
+  `~/.claude/skills/excalidraw/scripts`.
 - PNGs render at about 2.3x scale, around 4,600 px wide, so they stay sharp
   when Notion or a deck scales them down.
 - Logos are trademarks. Using them in internal diagrams is usually fine. For
