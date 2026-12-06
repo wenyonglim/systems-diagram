@@ -11,7 +11,7 @@ SHRINK = 1  # px, so boxes that only touch do not count
 
 @dataclass(frozen=True)
 class Shape:
-    kind: str  # "text", "logo" or "path"
+    kind: str  # "text", "logo", "box" or "path"
     desc: str
     box: tuple[float, float, float, float] = (0, 0, 0, 0)  # x0, y0, x1, y1
     owner: int | None = None  # shapes in one tile, tag or logo group never clash
@@ -58,17 +58,18 @@ def _trimmed(points):
 
 def check(shapes: list[Shape]) -> list[str]:
     findings = []
-    solids = [s for s in shapes if s.kind in ("text", "logo")]
+    order = {"text": 0, "logo": 1, "box": 2}
+    solids = [s for s in shapes if s.kind in order]
     for a, b in combinations(solids, 2):
-        if a.owner is not None and a.owner == b.owner:
+        if (a.owner is not None and a.owner == b.owner) or a.kind == b.kind == "box":
             continue
-        if a.kind == "logo" and b.kind == "text":
+        if order[a.kind] > order[b.kind]:
             a, b = b, a
         if _boxes_overlap(a.box, b.box):
             findings.append(f"OVERLAP {a.desc} with {b.desc}")
     for path in (s for s in shapes if s.kind == "path"):
         points = _trimmed(path.points)
-        for solid in solids:
+        for solid in (s for s in solids if s.kind != "box"):
             if any(_segment_hits_box(p, q, solid.box) for p, q in zip(points, points[1:])):
                 findings.append(f"OVERLAP {solid.desc} with {path.desc}")
     return findings

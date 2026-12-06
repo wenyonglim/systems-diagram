@@ -42,6 +42,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from check_layout import Shape, report
+from layouts import LAYOUTS
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_LOGOS = SKILL_DIR / "logos"
@@ -189,6 +190,7 @@ class Builder:
         )
 
     def box(self, x, y, w, h, stroke="border", fill="white", width=1, dashed=False):
+        self.shapes.append(Shape("box", f"box at ({x:g},{y:g})", (x, y, x + w, y + h), self._owner))
         self._base(
             "rectangle",
             x=x,
@@ -402,7 +404,12 @@ def resolve_arrows(items: list[dict]) -> None:
 
 def build(spec: dict, logo_dirs: list[Path]) -> Builder:
     builder = Builder(logo_dirs, fonts_for(spec))
-    items = [dict(item) for item in spec["elements"]]
+    items = []
+    if "layout" in spec:
+        if spec["layout"] not in LAYOUTS:
+            raise SystemExit(f"unknown layout {spec['layout']!r}; use one of {sorted(LAYOUTS)}")
+        items = LAYOUTS[spec["layout"]](spec, builder.measure)
+    items += [dict(item) for item in spec.get("elements", [])]
     resolve_arrows(items)
     for index, item in enumerate(items):
         kind = item.pop("kind", None)
