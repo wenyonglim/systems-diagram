@@ -5,8 +5,9 @@ Usage:
 
 The spec is {"elements": [...]} where each element has a "kind":
 
-    text   x, y, text, size=14, color="body", align="left", width?
-    logo   x, y, id, size=56, label?, label_size=12, label_color="dark"
+    text   x, y, text, size=14, color="body", align="left", width?, font="body"
+    logo   x, y, id, size=56, label?, label_size=12, label_color="dark",
+           label_font="body"
            Label is centred under the logo. A missing logo becomes a lettered
            grey square and is reported, so the build never fails on one file.
     arrow  points=[[x, y], ...] (absolute), color="slate", width=1.5, both=false
@@ -18,6 +19,12 @@ The spec is {"elements": [...]} where each element has a "kind":
     tile   x, y, logo, title, lines=[...], tags=[...], note?, count?,
            count_label="jobs", w=660, h=96
 
+Fonts are roles: "body" (Cascadia Code) and "display" (Playfair Display Italic).
+An optional top-level "fonts" object overrides or adds roles, e.g.
+{"display": {"family": "Cascadia Code", "style": "normal", "char_width": 0.62,
+"excalidraw": 3}}. A partial override merges over the role's defaults; a new
+role needs "family". Tags, tiles and placeholder letters always use "body".
+
 Colours accept a palette name below or any hex value. The palette is deliberately
 cool and muted (blues, greens, slate, one purple accent); keep it that way.
 """
@@ -28,6 +35,7 @@ import json
 import subprocess
 import sys
 import time
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
@@ -53,7 +61,20 @@ TAGS = {
     "DRAFT": ("#6d28d9", "#ddd6fe"),
     "WRITE": ("#dc2626", "#fee2e2"),
 }
-CHAR_WIDTH = 0.62  # Excalidraw font family 3 renders about 0.62 x font size per character.
+
+
+@dataclass(frozen=True)
+class Font:
+    family: str  # family the PNG renderer asks for
+    style: str = "normal"  # "normal" or "italic"
+    char_width: float = 0.62  # mean advance per character as a fraction of font size
+    excalidraw: int = 3  # built-in Excalidraw fontFamily the .excalidraw file falls back to
+
+
+FONTS = {
+    "body": Font("Cascadia Code", "normal", 0.62, 3),
+    "display": Font("Playfair Display", "italic", 0.44, 2),
+}
 MIME = {".png": "image/png", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 
 
@@ -62,8 +83,9 @@ def colour(value: str) -> str:
 
 
 class Builder:
-    def __init__(self, logo_dirs: list[Path]):
+    def __init__(self, logo_dirs: list[Path], fonts: dict[str, Font]):
         self.logo_dirs = logo_dirs
+        self.fonts = fonts
         self.elements: list[dict] = []
         self.files: dict[str, dict] = {}
         self.missing: list[str] = []
@@ -92,9 +114,10 @@ class Builder:
         self.elements.append(element)
         return element
 
-    def text(self, x, y, text, size=14, color="body", align="left", width=None):
+    def text(self, x, y, text, size=14, color="body", align="left", width=None, font="body"):
+        role = self.fonts[font]
         lines = str(text).split("\n")
-        width = width or int(max(len(line) for line in lines) * size * CHAR_WIDTH) + 4
+        width = width or int(max(len(line) for line in lines) * size * role.char_width) + 4
         self._base(
             "text",
             x=x,
@@ -104,7 +127,7 @@ class Builder:
             text=text,
             originalText=text,
             fontSize=size,
-            fontFamily=3,
+            fontFamily=role.excalidraw,
             textAlign=align,
             verticalAlign="top",
             strokeColor=colour(color),
@@ -112,6 +135,7 @@ class Builder:
             strokeWidth=1,
             containerId=None,
             lineHeight=1.25,
+            customData={"font": {"family": role.family, "style": role.style}},
         )
 
     def box(self, x, y, w, h, stroke="border", fill="white", width=1, dashed=False):
@@ -193,7 +217,8 @@ class Builder:
                     return True
         return False
 
-    def logo(self, x, y, id, size=56, label=None, label_size=12, label_color="dark"):
+    def logo(self, x, y, id, size=56, label=None, label_size=12, label_color="dark",
+             label_font="body"):
         if self._load_logo(id):
             self._base(
                 "image",
@@ -217,9 +242,9 @@ class Builder:
                 "dark", "center", size,
             )
         if label:
-            width = int(len(label) * label_size * CHAR_WIDTH) + 4
+            width = int(len(label) * label_size * self.fonts[label_font].char_width) + 4
             self.text(x + size / 2 - width / 2, y + size + 4, label, label_size, label_color,
-                      "center", width)
+                      "center", width, label_font)
 
     def tag(self, x, y, label, w=58):
         stroke, fill = TAGS.get(label, ("#374151", "#F5F5F5"))
@@ -258,13 +283,27 @@ class Builder:
 KINDS = {"text", "logo", "arrow", "line", "box", "ring", "tag", "tile"}
 
 
+def fonts_for(spec: dict) -> dict[str, Font]:
+    fonts = dict(FONTS)
+    for name, fields in spec.get("fonts", {}).items():
+        try:
+            fonts[name] = replace(fonts[name], **fields) if name in fonts else Font(**fields)
+        except TypeError as error:
+            raise SystemExit(f"fonts.{name}: {error}")
+    return fonts
+
+
 def build(spec: dict, logo_dirs: list[Path]) -> Builder:
-    builder = Builder(logo_dirs)
+    builder = Builder(logo_dirs, fonts_for(spec))
     for index, item in enumerate(spec["elements"]):
         item = dict(item)
         kind = item.pop("kind", None)
         if kind not in KINDS:
             raise SystemExit(f"element {index}: unknown kind {kind!r}; use one of {sorted(KINDS)}")
+        for field in ("font", "label_font"):
+            if item.get(field, "body") not in builder.fonts:
+                raise SystemExit(f"element {index}: unknown {field} {item[field]!r}; "
+                                 f"use one of {sorted(builder.fonts)}")
         getattr(builder, kind)(**item)
     return builder
 
