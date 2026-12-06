@@ -36,9 +36,12 @@ import json
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
+
+from check_layout import Shape, report
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_LOGOS = SKILL_DIR / "logos"
@@ -116,6 +119,20 @@ class Builder:
         self.files: dict[str, dict] = {}
         self.missing: list[str] = []
         self.seed = 1000
+        self.shapes: list[Shape] = []
+        self._owner: int | None = None
+
+    @contextmanager
+    def _group(self):
+        """Shapes drawn inside share an owner, so the checker does not compare them."""
+        if self._owner is not None:
+            yield
+            return
+        self._owner = self.seed
+        try:
+            yield
+        finally:
+            self._owner = None
 
     def measure(self, text, size, font="body") -> float:
         return measure(text, size, self.fonts[font])
@@ -146,7 +163,11 @@ class Builder:
     def text(self, x, y, text, size=14, color="body", align="left", width=None, font="body"):
         role = self.fonts[font]
         lines = str(text).split("\n")
-        width = width or int(self.measure(text, size, font)) + 4
+        ink = self.measure(text, size, font)
+        width = width or int(ink) + 4
+        left = {"left": x, "center": x + (width - ink) / 2, "right": x + width - ink}[align]
+        self.shapes.append(Shape("text", f'text "{lines[0][:40]}"',
+                                 (left, y, left + ink, y + len(lines) * size * 1.25), self._owner))
         self._base(
             "text",
             x=x,
@@ -196,6 +217,9 @@ class Builder:
 
     def _path(self, kind, points, color, width, dashed=False, **extra):
         x0, y0 = points[0]
+        if not dashed:
+            self.shapes.append(Shape("path", f"{kind} from ({x0:g},{y0:g})",
+                                     points=tuple(map(tuple, points))))
         rel = [[px - x0, py - y0] for px, py in points]
         xs = [p[0] for p in rel]
         ys = [p[1] for p in rel]
@@ -247,7 +271,12 @@ class Builder:
         return False
 
     def logo(self, x, y, id, size=56, label=None, label_size=12, label_color="dark",
-             label_font="body"):
+             label_font="body", name=None):
+        with self._group():
+            self._logo(x, y, id, size, label, label_size, label_color, label_font)
+
+    def _logo(self, x, y, id, size, label, label_size, label_color, label_font):
+        self.shapes.append(Shape("logo", f'logo "{id}"', (x, y, x + size, y + size), self._owner))
         if self._load_logo(id):
             self._base(
                 "image",
@@ -277,11 +306,16 @@ class Builder:
 
     def tag(self, x, y, label, w=58):
         stroke, fill = TAGS.get(label, ("#374151", "#F5F5F5"))
-        self.box(x, y, w, 20, stroke=stroke, fill=fill)
-        self.text(x, y + 3, label, 11, stroke, "center", w)
+        with self._group():
+            self.box(x, y, w, 20, stroke=stroke, fill=fill)
+            self.text(x, y + 3, label, 11, stroke, "center", w)
 
     def tile(self, x, y, logo, title, lines=(), tags=(), note=None, count=None,
              count_label="jobs", w=660, h=96):
+        with self._group():
+            self._tile(x, y, logo, title, lines, tags, note, count, count_label, w, h)
+
+    def _tile(self, x, y, logo, title, lines, tags, note, count, count_label, w, h):
         self.box(x, y, w, h)
         self.logo(x + 16, y + (h - 52) / 2, logo, 52)
         self.text(x + 84, y + 12, title, 16, "navy")
@@ -358,6 +392,7 @@ def main() -> None:
     print(f"wrote {args.out} ({len(builder.elements)} elements, {len(builder.files)} logos)")
     if builder.missing:
         print("MISSING LOGOS (drawn as lettered squares): " + ", ".join(sorted(set(builder.missing))))
+    report(builder.shapes)
 
     if args.render or args.preview:
         sys.stdout.flush()
