@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.candidate.png
+local-notes.md
+# The repo ships only the logos that the examples use, added with `git add -f`.
+# Every other logo you fetch stays on your machine.
+logos/*

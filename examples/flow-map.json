@@ -1,0 +1,53 @@
+{
+  "_about": "Flow map: lanes of source logos converge on a hub, which fans out to output chains, with a row of everyday tools below. The example is the 2010 Eyjafjallajokull ash cloud.",
+  "elements": [
+    {"kind": "text", "x": 40, "y": 30, "text": "How a volcano grounds your flight", "size": 32, "color": "title"},
+    {"kind": "text", "x": 40, "y": 78, "text": "Every signal converges on one ash forecast. Advisories go to the airlines; the pictures go everywhere.", "size": 16, "color": "body"},
+
+    {"kind": "logo", "x": 50, "y": 228, "id": "volcano", "size": 100, "label": "Eyjafjallajökull"},
+    {"kind": "text", "x": 60, "y": 350, "text": "Iceland, 2010", "size": 11, "align": "center", "width": 80},
+
+    {"kind": "arrow", "points": [[160, 262], [202, 163], [240, 163]]},
+    {"kind": "arrow", "points": [[160, 278], [240, 278]]},
+    {"kind": "arrow", "points": [[160, 294], [202, 393], [240, 393]]},
+
+    {"kind": "text", "x": 250, "y": 113, "text": "Tremors", "size": 12},
+    {"kind": "logo", "x": 250, "y": 135, "id": "vedur", "label": "Icelandic Met Office"},
+    {"kind": "text", "x": 250, "y": 228, "text": "Satellites", "size": 12},
+    {"kind": "logo", "x": 250, "y": 250, "id": "nasa", "label": "NASA"},
+    {"kind": "logo", "x": 340, "y": 250, "id": "eumetsat", "label": "EUMETSAT"},
+    {"kind": "text", "x": 250, "y": 343, "text": "Pilot reports", "size": 12},
+    {"kind": "logo", "x": 250, "y": 365, "id": "icelandair", "label": "Icelandair"},
+
+    {"kind": "arrow", "points": [[362, 163], [480, 163], [612, 256]]},
+    {"kind": "arrow", "points": [[406, 278], [612, 278]]},
+    {"kind": "arrow", "points": [[316, 393], [480, 393], [612, 300]]},
+
+    {"kind": "logo", "x": 620, "y": 213, "id": "metoffice", "size": 130},
+    {"kind": "text", "x": 575, "y": 351, "text": "Met Office, London", "size": 13, "color": "dark", "align": "center", "width": 220},
+    {"kind": "text", "x": 575, "y": 371, "text": "Volcanic Ash Advisory Centre", "size": 12, "align": "center", "width": 220},
+
+    {"kind": "text", "x": 860, "y": 125, "text": "Airspace", "color": "green"},
+    {"kind": "logo", "x": 860, "y": 153, "id": "eurocontrol", "label": "Eurocontrol"},
+    {"kind": "logo", "x": 980, "y": 153, "id": "britishairways", "label": "British Airways"},
+    {"kind": "text", "x": 1102, "y": 165, "text": "Reroute, or stay\non the ground", "size": 13, "color": "dark"},
+    {"kind": "arrow", "points": [[758, 256], [854, 183]], "color": "green"},
+    {"kind": "arrow", "points": [[922, 181], [974, 181]], "color": "green"},
+    {"kind": "arrow", "points": [[1042, 181], [1094, 181]], "color": "green"},
+
+    {"kind": "text", "x": 860, "y": 343, "text": "The story", "color": "navy"},
+    {"kind": "logo", "x": 860, "y": 371, "id": "bbc", "label": "BBC News"},
+    {"kind": "text", "x": 982, "y": 383, "text": "Newsreaders try to say\n\"Eyjafjallajökull\"", "size": 13, "color": "dark"},
+    {"kind": "arrow", "points": [[758, 300], [854, 399]], "color": "navy"},
+    {"kind": "arrow", "points": [[922, 399], [974, 399]], "color": "navy"},
+
+    {"kind": "line", "points": [[40, 490], [1235, 490]], "dashed": true},
+    {"kind": "text", "x": 40, "y": 508, "text": "Where everyone else watches"},
+    {"kind": "logo", "x": 40, "y": 540, "id": "youtube", "size": 44, "label": "YouTube"},
+    {"kind": "logo", "x": 240, "y": 540, "id": "flightradar24", "size": 44, "label": "Flightradar24"},
+    {"kind": "logo", "x": 440, "y": 540, "id": "windy", "size": 44, "label": "Windy"},
+    {"kind": "logo", "x": 640, "y": 540, "id": "reddit", "size": 44, "label": "Reddit"},
+    {"kind": "logo", "x": 840, "y": 540, "id": "instagram", "size": 44, "label": "Instagram"},
+    {"kind": "logo", "x": 1040, "y": 540, "id": "x", "size": 44, "label": "X"}
+  ]
+}
