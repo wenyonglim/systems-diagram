@@ -36,16 +36,21 @@ spec and rendered preview for each in `examples/`:
    - **Read the contact sheet image.** The script marks small or tiny files as
      SUSPECT and saves them as `*.candidate.png`. Check the rest by eye too,
      because a generic placeholder can be full size. See the fixes below.
-4. **Write a spec JSON** in a scratch folder. Copy the closest example and edit
-   the coordinates. The kinds are `text`, `logo`, `arrow`, `line`, `box`,
-   `ring`, `tag` and `tile`; the docstring in `scripts/build_diagram.py` lists
-   every field.
-5. **Build and render:**
-   `python scripts/build_diagram.py spec.json <out>.excalidraw --render`
-   The PNG lands next to the `.excalidraw` file. A missing logo becomes a
-   lettered grey square and is listed in the output, so the build never fails.
-6. **Read the PNG and fix it.** Repeat steps 4 to 6 until it is clean. Check the
-   rules below on every pass.
+4. **Write a spec JSON** in a scratch folder. Copy the closest example and
+   replace its content. Each example names a `layout` and holds no
+   coordinates, because the template places everything. Do not work out
+   positions yourself. Hand-place `elements` only for something no template
+   covers. You can also add a few `elements` to a template spec. The docstring
+   in `scripts/build_diagram.py` lists every field.
+5. **Build a preview:**
+   `python scripts/build_diagram.py spec.json <out>.excalidraw --preview`
+   The build prints a layout check. Fix every `OVERLAP` line before you look at
+   the image, usually by shortening a label. A missing logo becomes a lettered
+   grey square and is listed in the output, so the build never fails.
+6. **Read the preview PNG once the check is clean.** Fix what you see, then
+   build the final PNG with `--render` in place of `--preview`. The PNG lands
+   next to the `.excalidraw` file. The rules below matter mainly for
+   hand-placed elements, because the templates already follow them.
 7. **Deliver.** Save both files where the user can open them, for example
    `docs/diagrams/` in the current project or a folder they name. Show the
    PNG. Tell the user what you left out, and flag anything worth a second

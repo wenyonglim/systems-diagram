@@ -24,8 +24,9 @@ cannot draw the serif display font. The logo fetcher needs Pillow
 ## Use
 
 Ask Claude for "a systems diagram of the tools we use" or "an API map with
-logos". `SKILL.md` has the workflow, layout rules and logo fixes. To run it by
-hand:
+logos". `SKILL.md` has the workflow, layout rules and logo fixes. A spec names
+a layout and gives only the content, and the builder places everything and
+reports overlaps. To run it by hand:
 
 ```bash
 python scripts/build_diagram.py examples/flow-map.json out/flow-map.excalidraw --render
