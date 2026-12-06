@@ -37,6 +37,7 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
@@ -70,18 +71,41 @@ class Font:
     style: str = "normal"  # "normal" or "italic"
     char_width: float = 0.62  # mean advance per character as a fraction of font size
     excalidraw: int = 3  # built-in Excalidraw fontFamily the .excalidraw file falls back to
+    file: str | None = None  # TTF used to measure text; char_width is the fallback
 
 
 FONTS = {
-    "body": Font("Cascadia Code", "normal", 0.62, 3),
-    "title": Font("Playfair Display", "normal", 0.47, 2),
-    "display": Font("Playfair Display", "italic", 0.44, 2),
+    "body": Font("Cascadia Code", "normal", 0.62, 3, "CascadiaCode.ttf"),
+    "title": Font("Playfair Display", "normal", 0.47, 2, "PlayfairDisplay-Regular.ttf"),
+    "display": Font("Playfair Display", "italic", 0.44, 2, "PlayfairDisplay-Italic.ttf"),
 }
+FONT_DIRS = [SKILL_DIR / "fonts", Path.home() / ".claude/skills/excalidraw/scripts/fonts"]
 MIME = {".png": "image/png", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 
 
 def colour(value: str) -> str:
     return PALETTE.get(value, value)
+
+
+@lru_cache(maxsize=None)
+def _truetype(file: str, size: float):
+    try:
+        from PIL import ImageFont
+    except ImportError:
+        return None
+    for folder in FONT_DIRS:
+        if (folder / file).exists():
+            return ImageFont.truetype(str(folder / file), size)
+    return None
+
+
+def measure(text, size: float, font: Font) -> float:
+    """Width in px of the widest line of text."""
+    face = _truetype(font.file, size) if font.file else None
+    lines = str(text).split("\n")
+    if face is None:
+        return max(len(line) for line in lines) * size * font.char_width
+    return max(face.getlength(line) for line in lines)
 
 
 class Builder:
@@ -92,6 +116,9 @@ class Builder:
         self.files: dict[str, dict] = {}
         self.missing: list[str] = []
         self.seed = 1000
+
+    def measure(self, text, size, font="body") -> float:
+        return measure(text, size, self.fonts[font])
 
     def _base(self, kind: str, **fields) -> dict:
         self.seed += 1
@@ -119,7 +146,7 @@ class Builder:
     def text(self, x, y, text, size=14, color="body", align="left", width=None, font="body"):
         role = self.fonts[font]
         lines = str(text).split("\n")
-        width = width or int(max(len(line) for line in lines) * size * role.char_width) + 4
+        width = width or int(self.measure(text, size, font)) + 4
         self._base(
             "text",
             x=x,
@@ -244,7 +271,7 @@ class Builder:
                 "dark", "center", size,
             )
         if label:
-            width = int(len(label) * label_size * self.fonts[label_font].char_width) + 4
+            width = int(self.measure(label, label_size, label_font)) + 4
             self.text(x + size / 2 - width / 2, y + size + 4, label, label_size, label_color,
                       "center", width, label_font)
 
