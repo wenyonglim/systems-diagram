@@ -1,10 +1,9 @@
 {
   "_about": "API tile map: hosts on top, one tile per system with API, auth, access tags and job count, then a legend. The example is a hobby bot that tells you when the northern lights are out.",
   "elements": [
-    {"kind": "text", "x": 40, "y": 30, "text": "Aurora alert bot: API map", "size": 32, "color": "title"},
-    {"kind": "text", "x": 40, "y": 78, "text": "Which feeds send you outside, how the bot signs in, and what it may touch.", "size": 16},
-
-    {"kind": "text", "x": 40, "y": 140, "text": "RUNS ON", "color": "title"},
+    {"kind": "text", "x": 40, "y": 26, "text": "Aurora alert bot: API map", "size": 36, "color": "title", "font": "display"},
+    {"kind": "text", "x": 40, "y": 76, "text": "Which feeds send you outside, how the bot signs in, and what it may touch.", "size": 18, "font": "display"},
+    {"kind": "text", "x": 40, "y": 136, "text": "Runs on", "color": "title", "font": "display", "size": 18},
     {"kind": "logo", "x": 40, "y": 170, "id": "raspberrypi", "size": 44},
     {"kind": "text", "x": 98, "y": 168, "text": "Raspberry Pi", "size": 16, "color": "navy"},
     {"kind": "text", "x": 98, "y": 192, "text": "On the windowsill, cron every 10 minutes", "size": 12},
@@ -12,16 +11,14 @@
     {"kind": "text", "x": 528, "y": 168, "text": "GitHub Actions", "size": 16, "color": "navy"},
     {"kind": "text", "x": 528, "y": 192, "text": "Weekly forecast digest", "size": 12},
     {"kind": "arrow", "points": [[700, 232], [700, 272]], "color": "navy"},
-    {"kind": "text", "x": 712, "y": 242, "text": "call these APIs", "size": 12},
-
-    {"kind": "text", "x": 40, "y": 290, "text": "DIRECT API CONNECTIONS", "color": "title"},
+    {"kind": "text", "x": 712, "y": 241, "text": "call these APIs", "size": 15, "font": "display"},
+    {"kind": "text", "x": 40, "y": 286, "text": "Direct API connections", "color": "title", "font": "display", "size": 18},
     {"kind": "tile", "x": 40, "y": 320, "logo": "noaa", "title": "NOAA Space Weather", "lines": ["SWPC JSON feeds: Kp index, OVATION map", "Open data, no key"], "tags": ["READ"], "note": "is the aurora on tonight?", "count": 6},
     {"kind": "tile", "x": 740, "y": 320, "logo": "nasa", "title": "NASA", "lines": ["DONKI space weather API", "api.nasa.gov key"], "tags": ["READ"], "note": "solar flares, a day or two of warning", "count": 2},
     {"kind": "tile", "x": 40, "y": 428, "logo": "windy", "title": "Windy", "lines": ["Point Forecast API", "API key"], "tags": ["READ"], "note": "is the sky clear over your street?", "count": 3},
     {"kind": "tile", "x": 740, "y": 428, "logo": "googlecalendar", "title": "Google Calendar", "lines": ["Calendar API", "OAuth 2.0, one calendar"], "tags": ["READ", "DRAFT"], "note": "tentative holds you accept", "count": 1},
     {"kind": "tile", "x": 40, "y": 536, "logo": "telegram", "title": "Telegram", "lines": ["Bot API", "Bot token"], "tags": ["WRITE"], "note": "\"Go outside. Now.\"", "count": 4},
     {"kind": "tile", "x": 740, "y": 536, "logo": "hue", "title": "Philips Hue", "lines": ["Hue API v2 on the local bridge", "Application key"], "tags": ["READ", "WRITE"], "note": "dims the lights to red", "count": 1},
-
     {"kind": "tag", "x": 40, "y": 648, "label": "READ"},
     {"kind": "text", "x": 106, "y": 651, "text": "reads a feed", "size": 12},
     {"kind": "tag", "x": 230, "y": 648, "label": "DRAFT"},

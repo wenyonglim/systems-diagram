@@ -13,9 +13,11 @@ logos, as an Excalidraw file plus a high-resolution PNG.
 git clone https://github.com/wenyonglim/systems-diagram ~/.claude/skills/systems-diagram
 ```
 
-PNG rendering needs the `excalidraw-diagram` skill in
-`~/.claude/skills/excalidraw-diagram` with its renderer set up. The logo
-fetcher needs Pillow (`pip install pillow`).
+PNG rendering needs Node and the `excalidraw` skill in
+`~/.claude/skills/excalidraw`, whose node modules the renderer uses. Without
+them, the build falls back to the `excalidraw-diagram` skill's renderer, which
+cannot draw the serif display font. The logo fetcher needs Pillow
+(`pip install pillow`).
 
 ## Use
 
