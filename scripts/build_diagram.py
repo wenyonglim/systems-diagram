@@ -360,10 +360,51 @@ def fonts_for(spec: dict) -> dict[str, Font]:
     return fonts
 
 
+ARROW_GAP = 8
+
+
+def resolve_arrows(items: list[dict]) -> None:
+    """Turn arrow "from"/"to" logo names into points, edge to facing edge."""
+    logos: dict[str, list[tuple]] = {}
+    for item in items:
+        if item.get("kind") == "logo":
+            size = item.get("size", 56)
+            # The label hangs under the logo, so a downward arrow starts below it.
+            label_h = item.get("label_size", 12) * 1.25 + 4 if item.get("label") else 0
+            logos.setdefault(item.get("name", item["id"]), []).append(
+                (item["x"], item["y"], size, label_h))
+
+    def find(index, name):
+        found = logos.get(name, [])
+        if len(found) != 1:
+            problem = f"no logo is named {name!r}" if not found else f"{len(found)} logos are named {name!r}"
+            raise SystemExit(f"element {index}: arrow: {problem}; give each logo a unique "
+                             f"\"name\" (names: {', '.join(sorted(logos))})")
+        return found[0]
+
+    for index, item in enumerate(items):
+        if item.get("kind") != "arrow" or not ("from" in item or "to" in item):
+            continue
+        if "points" in item or not ("from" in item and "to" in item):
+            raise SystemExit(f"element {index}: an arrow takes \"from\" and \"to\", or \"points\"")
+        (ax, ay, asz, alh), (bx, by, bsz, blh) = find(index, item.pop("from")), find(index, item.pop("to"))
+        dx, dy = (bx + bsz / 2) - (ax + asz / 2), (by + bsz / 2) - (ay + asz / 2)
+        g = ARROW_GAP
+        if abs(dx) >= abs(dy):
+            ay_c, by_c = ay + asz / 2, by + bsz / 2
+            item["points"] = ([[ax + asz + g, ay_c], [bx - g, by_c]] if dx > 0
+                              else [[ax - g, ay_c], [bx + bsz + g, by_c]])
+        else:
+            ax_c, bx_c = ax + asz / 2, bx + bsz / 2
+            item["points"] = ([[ax_c, ay + asz + alh + g], [bx_c, by - g]] if dy > 0
+                              else [[ax_c, ay - g], [bx_c, by + bsz + blh + g]])
+
+
 def build(spec: dict, logo_dirs: list[Path]) -> Builder:
     builder = Builder(logo_dirs, fonts_for(spec))
-    for index, item in enumerate(spec["elements"]):
-        item = dict(item)
+    items = [dict(item) for item in spec["elements"]]
+    resolve_arrows(items)
+    for index, item in enumerate(items):
         kind = item.pop("kind", None)
         if kind not in KINDS:
             raise SystemExit(f"element {index}: unknown kind {kind!r}; use one of {sorted(KINDS)}")
